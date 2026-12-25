@@ -104,7 +104,7 @@ impl WebmInfo {
             return Some(1e9 / ns as f64);
         }
         let duration = self.content_duration.filter(|&d| d > 0.0)?;
-        (self.video_frames > 0).then(|| self.video_frames as f64 / duration)
+        (self.video_frames > 0).then_some(self.video_frames as f64 / duration)
     }
 }
 

@@ -185,7 +185,7 @@ pub fn inspect_any(
                 height: animation.height(),
                 frames: Some(count as u64),
                 duration: (!still).then_some(length),
-                fps: (!still && length > 0.0).then(|| count as f64 / length),
+                fps: (!still && length > 0.0).then_some(count as f64 / length),
                 alpha,
                 codec: None,
             }

@@ -69,7 +69,7 @@ impl Probe {
 fn parse_ratio(value: &Value) -> Option<f64> {
     let (num, den) = value.as_str()?.split_once(['/', ':'])?;
     let (num, den): (f64, f64) = (num.parse().ok()?, den.parse().ok()?);
-    (num > 0.0 && den > 0.0).then(|| num / den)
+    (num > 0.0 && den > 0.0).then_some(num / den)
 }
 
 fn parse_f64(value: &Value) -> Option<f64> {

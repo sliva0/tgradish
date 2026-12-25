@@ -122,7 +122,7 @@ impl Line {
 
     /// The value where it comes to `bytes`, where it rises at all.
     fn solve(self, bytes: f64) -> Option<f64> {
-        (self.slope > 0.0).then(|| self.x + (bytes - self.bytes) / self.slope)
+        (self.slope > 0.0).then_some(self.x + (bytes - self.bytes) / self.slope)
     }
 }
 
