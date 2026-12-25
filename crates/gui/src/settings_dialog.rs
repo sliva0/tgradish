@@ -814,17 +814,17 @@ fn sections(
 /// be found in a language one can't read.
 const GLOBE: &str = "🌐";
 
-/// Draws the choice of language, if there are translations: the system's
+/// Draws the choice of language, if translations are offered: the system's
 /// first, saying which that is, then each by its own name. A change shows
 /// at once, as it is kept; returns whether there was one. While
 /// `variable`, what `TGRADISH_LANG` asks for, chooses the language, the
 /// choice shows that, and can't be changed.
 fn language(ui: &mut egui::Ui, chosen: &mut Option<String>, variable: Option<&str>) -> bool {
     use i18n_embed::unic_langid::LanguageIdentifier;
-    let languages = l10n::languages();
-    if languages.len() < 2 {
+    if !l10n::translations_offered() {
         return false;
     }
+    let languages = l10n::languages();
     let name = |language: &LanguageIdentifier| {
         l10n::name_of(language).map_or_else(|| language.to_string(), str::to_owned)
     };
@@ -1251,6 +1251,7 @@ mod tests {
         if crate::l10n::variable().is_some() {
             return;
         }
+        let _offered = l10n::offering_translations(true);
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("config.toml");
         let at = path.clone();
@@ -1300,6 +1301,7 @@ mod tests {
     /// and says why it can't be changed.
     #[test]
     fn shows_the_language_tgradish_lang_chooses() {
+        let _offered = l10n::offering_translations(true);
         let mut harness = Harness::new_ui_state(
             |ui, chosen: &mut Option<String>| {
                 language(ui, chosen, Some("pseudo"));
@@ -1316,6 +1318,46 @@ mod tests {
         assert_eq!(harness.state().as_deref(), Some("ru"));
         // the globe beside it is drawn by the GUI's own fonts
         assert!(GLOBE.chars().all(|c| crate::fonts::drawn().contains(&c)));
+    }
+
+    /// While the translations are held back, Settings has no choice of
+    /// language, nor says that `TGRADISH_LANG` chooses it; and a language
+    /// the config has stays there as other settings change, or are reset.
+    #[test]
+    fn has_no_choice_of_language_while_translations_are_held_back() {
+        let _held_back = l10n::offering_translations(false);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        std::fs::write(&path, "[gui]\nlanguage = \"de\"\n").unwrap();
+        let mut harness = {
+            let (config, at) = (Config::load(&path).unwrap(), path.clone());
+            let builder = Harness::builder().with_size([1280.0, 820.0]);
+            builder.build_eframe(move |_| App::with(config, Some(at), Presets::builtin()))
+        };
+        harness.state_mut().dialogs.settings.open();
+        harness.run_steps(3);
+        harness.get_by_label(&fl!("theme-dark"));
+        assert!(harness.query_by_label(&fl!("language")).is_none());
+        assert!(harness.query_by_label_contains(GLOBE).is_none());
+        let kept = || Config::load(&path).unwrap().gui;
+        harness.get_by_label(&fl!("replace-in-the-way")).click_accesskit();
+        harness.run_steps(3);
+        assert!(kept().overwrite);
+        assert_eq!(kept().language.as_deref(), Some("de"));
+        harness.get_by_label(&fl!("reset-settings")).click_accesskit();
+        harness.run_steps(3);
+        assert!(!kept().overwrite);
+        assert_eq!(kept().language.as_deref(), Some("de"));
+        // nor with `TGRADISH_LANG` set
+        let mut harness = Harness::new_ui_state(
+            |ui, chosen: &mut Option<String>| {
+                language(ui, chosen, Some("de"));
+            },
+            None,
+        );
+        harness.run();
+        assert!(harness.query_by_label(&fl!("language")).is_none());
+        assert!(harness.query_by_label_contains("TGRADISH_LANG").is_none());
     }
 
     #[test]

@@ -42,6 +42,8 @@ fn strings() {
     let _ = std::fs::remove_dir_all(&pictures);
     std::fs::create_dir_all(&pictures).unwrap();
     crate::l10n::choose(None);
+    // translators see where Settings names the languages too
+    let _offered = crate::l10n::offering_translations(true);
     record::remember();
     let mut found = Found::default();
     walk(|harness, name| found.state(harness, name, &pictures));

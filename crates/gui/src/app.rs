@@ -787,7 +787,11 @@ fn dialog_settings(from: &Config, to: &mut Config) {
     let (gui, from) = (&mut to.gui, &from.gui);
     (gui.output_dir, gui.overwrite, gui.target) =
         (from.output_dir.clone(), from.overwrite, from.target);
-    (gui.language, gui.theme, gui.accent) = (from.language.clone(), from.theme, from.accent);
+    // held back, the choice of language isn't shown
+    if crate::l10n::translations_offered() {
+        gui.language = from.language.clone();
+    }
+    (gui.theme, gui.accent) = (from.theme, from.accent);
     (gui.scale, gui.reopen_files, gui.motion) = (from.scale, from.reopen_files, from.motion);
 }
 
@@ -1691,6 +1695,7 @@ mod tests {
             assert!(output.status.success() && said.contains("1 passed"), "{said}");
             return;
         }
+        let _offered = crate::l10n::offering_translations(true);
         let dir = tempfile::tempdir().unwrap();
         let (art, other) = (dir.path().join("art.png"), dir.path().join("other.png"));
         square(&art, [255, 0, 0, 255]);

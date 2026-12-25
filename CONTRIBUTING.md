@@ -38,7 +38,9 @@ Use comments to explain *why*, not *what* the code already shows. Write commit m
 
 GUI strings live in `crates/gui/i18n/<tag>/tgradish.ftl` in [Fluent](https://projectfluent.org/fluent/guide/) format, one directory per language tag (such as `uk` or `pt-BR`). British English, `en-GB/tgradish.ftl`, is the source every other language is checked against and falls back on; its comments note where each string appears and what it means. CLI output stays in English because scripts parse it.
 
-To add a language, copy `en-GB/tgradish.ftl` into a directory named after its tag (for example, `crates/gui/i18n/de/tgradish.ftl`) and translate every message and attribute, starting with `language-name`, the language's name for itself as Settings lists it. Every file under `i18n/` is built into the executable; nothing else needs registering. Each file must:
+For now, only British English is offered to users. The other languages, American English included, are drafts under review: the GUI ignores the system's language and the config's `language`, and Settings has no Language control. `TGRADISH_LANG=<tag>` shows any of them. `OFFER_TRANSLATIONS` in `crates/gui/src/l10n.rs` offers them all once they are reviewed.
+
+To add a language, copy `en-GB/tgradish.ftl` into a directory named after its tag (for example, `crates/gui/i18n/de/tgradish.ftl`) and translate every message and attribute, starting with `language-name`, the language's name for itself, as Settings lists it once translations are offered. Every file under `i18n/` is built into the executable; nothing else needs registering. Each file must:
 
 - Have every message and attribute `en-GB` has. Only a regional variant of English, such as `en-US`, leaves out what it says the same, and falls back on `en-GB` for it.
 - Have nothing `en-GB` lacks, and use only the arguments (`{ $name }`) the same message in `en-GB` uses.
@@ -51,7 +53,7 @@ Check every file with `cargo test -p tgradish-gui every_language_file_is_sound`,
 
 `cargo test -p tgradish-gui fits_every_language`, which `cargo test --workspace` runs too, takes the GUI through its scenes in every language, at its narrowest and as it usually opens, and lists by language and message what doesn't fit: words cut short or cut off, drawn over others, or wrapped onto a second line in a narrow column or on a button where English's aren't; buttons pushed to the window's edge; and dialogs that don't fit the window at large scales. Shorten such words in a way natural to the language. With `TGRADISH_LANG=de` it checks German alone.
 
-To see a language, run the GUI with `TGRADISH_LANG=de`, which comes before the system's language and the one chosen in Settings, or `TGRADISH_LANG=pseudo` for longer, accented English to find text that doesn't fit. `TGRADISH_LANG=de cargo xtask strings` generates `target/strings/index.html`, which shows every GUI message, its translation under it, and screenshots of where it appears in that language, alongside all CLI help pages; without `TGRADISH_LANG` it shows English only.
+To see a language, run the GUI with `TGRADISH_LANG=de`, or `TGRADISH_LANG=pseudo` for longer, accented English to find text that doesn't fit. `TGRADISH_LANG=de cargo xtask strings` generates `target/strings/index.html`, which shows every GUI message, its translation under it, and screenshots of where it appears in that language, alongside all CLI help pages; without `TGRADISH_LANG` it shows English only.
 
 ## Licences
 

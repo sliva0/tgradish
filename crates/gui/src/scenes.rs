@@ -557,6 +557,8 @@ const FIT_REPORT: &str = "TGRADISH_FIT_REPORT";
 #[test]
 fn fits_every_language_into_the_window() {
     if let Some(report) = std::env::var_os(FIT_REPORT) {
+        // with the choice of language in Settings, which is more to fit
+        let _offered = crate::l10n::offering_translations(true);
         crate::l10n::choose(None);
         std::fs::write(report, fit().join("\n")).unwrap();
         return;

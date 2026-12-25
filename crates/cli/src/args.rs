@@ -32,8 +32,7 @@ const CONVERT_EXAMPLES: &str =
 const ENVIRONMENT: &str = "  TGRADISH_CONFIG  Config file path (overridden by --config).
   TGRADISH_FFMPEG  Path to ffmpeg or its directory (overrides the config;
                    overridden by --ffmpeg or --ffmpeg-from).
-  TGRADISH_LANG    GUI language, such as de (overrides the config and the
-                   system's language).
+  TGRADISH_LANG    GUI language, such as de (draft translations).
   NO_COLOR         Disable colours when --colour is auto.
   CLICOLOR_FORCE   Force colours when --colour is auto, even off a terminal.
   FORCE_HYPERLINK  Set to 1 to force file hyperlinks, or 0 to disable them.";

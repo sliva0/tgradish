@@ -259,6 +259,55 @@ macro_rules! keep_numbers {
 }
 keep_numbers!(u8, u16, u32, u64, usize, i32, i64, f32, f64);
 
+/// Whether the translations are offered to users. `false` holds them back
+/// until native speakers have reviewed them: the GUI is in British English
+/// whatever the system's language or the config's, which is kept, and
+/// Settings has no choice of language. `TGRADISH_LANG` still shows any of
+/// them, for translators and reviewers. Set it to `true` to offer them all;
+/// the tests cover both. Then say so in README.md and CONTRIBUTING.md.
+const OFFER_TRANSLATIONS: bool = false;
+
+/// Whether the translations are offered to users, see
+/// [`OFFER_TRANSLATIONS`].
+#[cfg(not(test))]
+pub(crate) fn translations_offered() -> bool {
+    OFFER_TRANSLATIONS
+}
+
+#[cfg(test)]
+pub(crate) use offer::{offering_translations, translations_offered};
+
+/// Lets a test have the translations offered or held back, whichever a
+/// release does.
+#[cfg(test)]
+mod offer {
+    use std::cell::Cell;
+
+    thread_local! {
+        static OFFERED: Cell<bool> = const { Cell::new(super::OFFER_TRANSLATIONS) };
+    }
+
+    pub(crate) fn translations_offered() -> bool {
+        OFFERED.get()
+    }
+
+    /// Has the translations `offered`, or not, on this thread until what
+    /// it gives is dropped.
+    #[must_use]
+    pub(crate) fn offering_translations(offered: bool) -> Offering {
+        Offering(OFFERED.replace(offered))
+    }
+
+    /// Puts back whether the translations were offered before.
+    pub(crate) struct Offering(bool);
+
+    impl Drop for Offering {
+        fn drop(&mut self) {
+            OFFERED.set(self.0);
+        }
+    }
+}
+
 /// The language asked for by `TGRADISH_LANG` instead of the config's and
 /// the system's: a tag such as `de`, or `pseudo` for English with its
 /// letters accented and its vowels doubled, to see where longer words
@@ -304,8 +353,14 @@ pub(crate) fn variable() -> Option<String> {
 /// The language the system's settings pick of those there are
 /// translations for, else British English.
 pub(crate) fn system() -> LanguageIdentifier {
+    of_locales(&system_locales())
+}
+
+/// The language `locales`, the one preferred first, pick of those there
+/// are translations for, else British English.
+fn of_locales(locales: &[String]) -> LanguageIdentifier {
     let asked: Vec<LanguageIdentifier> =
-        system_locales().iter().filter_map(|tag| asked_language(tag)).collect();
+        locales.iter().filter_map(|tag| asked_language(tag)).collect();
     pick(&asked, &available(), LOADER.fallback_language())
 }
 
@@ -443,22 +498,36 @@ fn pick(
 }
 
 /// Shows the GUI in `language`, as a tag, or in the system's when
-/// `None`, as far as there are translations, else in English.
+/// `None`, as far as there are translations, else in English; in English
+/// too while [the translations are held back](OFFER_TRANSLATIONS).
 /// `TGRADISH_LANG` comes first.
 pub(crate) fn choose(language: Option<&str>) {
     let variable = variable();
     let pseudo = variable.as_deref() == Some("pseudo");
-    let fallback = LOADER.fallback_language().clone();
+    let language = chosen(variable.as_deref(), language, system);
     // English stands in for what a translation lacks
-    let language = match variable.as_deref().filter(|_| !pseudo).or(language) {
-        _ if pseudo => fallback,
-        Some(tag) => pick(&Vec::from_iter(asked_language(tag)), &available(), &fallback),
-        None => system(),
-    };
     if LOADER.load_languages(&Files, &[language]).is_err() {
         let _ = LOADER.load_fallback_language(&Files);
     }
     settle(&LOADER, pseudo);
+}
+
+/// The language to show for `variable`, what `TGRADISH_LANG` asks for,
+/// `saved`, the config's, and `system`'s, as [`choose`] has it.
+fn chosen(
+    variable: Option<&str>,
+    saved: Option<&str>,
+    system: impl FnOnce() -> LanguageIdentifier,
+) -> LanguageIdentifier {
+    let fallback = LOADER.fallback_language();
+    let of_tag = |tag| pick(&Vec::from_iter(asked_language(tag)), &available(), fallback);
+    match (variable, saved) {
+        (Some("pseudo"), _) => fallback.clone(),
+        (Some(tag), _) => of_tag(tag),
+        (None, _) if !translations_offered() => fallback.clone(),
+        (None, Some(tag)) => of_tag(tag),
+        (None, None) => system(),
+    }
 }
 
 /// Sets up the messages just loaded: without the marks Fluent puts
@@ -1358,6 +1427,41 @@ mod tests {
         assert_eq!(posix_locales(all), ["uz_UZ@cyrillic", "pt_BR", "de_DE.UTF-8", "en_US.UTF-8"]);
         assert_eq!(posix_locales(environment(&[("LANG", "C.UTF-8")])), ["C.UTF-8"]);
         assert!(posix_locales(environment(&[])).is_empty());
+    }
+
+    /// What `chosen` shows for a system in `locale`.
+    fn shown(variable: Option<&str>, saved: Option<&str>, locale: &str) -> String {
+        chosen(variable, saved, || of_locales(&[locale.to_owned()])).to_string()
+    }
+
+    /// Held back, the translations show only for `TGRADISH_LANG`.
+    #[test]
+    fn held_back_translations_show_only_for_the_variable() {
+        let _held_back = offering_translations(false);
+        for locale in ["de_DE.UTF-8", "de", "en-US", "uk-UA", "C"] {
+            assert_eq!(shown(None, None, locale), "en-GB", "{locale}");
+        }
+        for saved in ["de", "en-US", "uk", "nonsense"] {
+            assert_eq!(shown(None, Some(saved), "ru-RU"), "en-GB", "{saved}");
+        }
+        for (language, _) in languages() {
+            let tag = language.to_string();
+            assert_eq!(shown(Some(&tag), Some("ru"), "ru-RU"), tag);
+        }
+        assert_eq!(shown(Some("pseudo"), Some("ru"), "ru-RU"), "en-GB");
+    }
+
+    /// Offered, `TGRADISH_LANG` comes first, then the config's language,
+    /// then the system's.
+    #[test]
+    fn offered_translations_follow_the_config_then_the_system() {
+        let _offered = offering_translations(true);
+        assert_eq!(shown(None, None, "de_DE.UTF-8"), "de");
+        assert_eq!(shown(None, None, "en-US"), "en-US");
+        assert_eq!(shown(None, None, "ja-JP"), "en-GB");
+        assert_eq!(shown(None, Some("uk"), "de"), "uk");
+        assert_eq!(shown(Some("fr"), Some("uk"), "de"), "fr");
+        assert_eq!(shown(Some("pseudo"), Some("uk"), "de"), "en-GB");
     }
 
     /// American English says what differs, and British English the rest:
