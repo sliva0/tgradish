@@ -55,18 +55,14 @@ pub fn build(target: Target, system_ffmpeg: bool) -> Result<()> {
             .env("PKG_CONFIG_ALL_STATIC", "1");
     }
     if target.is_windows() {
-        let stubs = root.join("xtask/mingw-stubs");
         cargo
             .env("PKG_CONFIG_ALLOW_CROSS", "1")
             .env("CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER", "x86_64-w64-mingw32-gcc")
             .env("CC_x86_64_pc_windows_gnu", "x86_64-w64-mingw32-gcc")
             .env("AR_x86_64_pc_windows_gnu", "x86_64-w64-mingw32-ar")
-            // MinGW-w64 before 12 lacks d3d12video.h, which ffmpeg-sys-next's
-            // bindings include; the stubs come last, so they only fill in
-            // headers MinGW lacks
             .env(
                 "BINDGEN_EXTRA_CLANG_ARGS_x86_64_pc_windows_gnu",
-                format!("-I/usr/x86_64-w64-mingw32/include -I{}", stubs.display()),
+                "-I/usr/x86_64-w64-mingw32/include",
             );
         // links winpthread and libgcc into the executable instead of
         // depending on their DLLs; packaging checks the result

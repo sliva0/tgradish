@@ -150,7 +150,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y nasm meson ninja-build pkg-config clang libclang-dev zip
           case "${{ matrix.target }}" in
-            windows-*) sudo apt-get install -y mingw-w64 ;;
+            windows-*)
+              sudo apt-get install -y mingw-w64
+              # The runner has several clangs. bindgen would load the newest
+              # libclang but use the default clang's headers, which need their
+              # own version, so point it at the default clang's libclang.
+              libclang=$(realpath "$(clang -print-resource-dir)/../..")
+              ls "$libclang/libclang.so"
+              echo "LIBCLANG_PATH=$libclang" >> "$GITHUB_ENV"
+              ;;
             linux-musl-*) sudo apt-get install -y musl-tools ;;
           esac
 
