@@ -423,7 +423,10 @@ jobs:
         shell: bash
         run: |
           cd artifacts
-          unzip -q tgradish-*.zip
+          # Windows' own unpacker: the runner's Git Bash has no unzip.
+          for zip in tgradish-*.zip; do
+            powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '$zip' -DestinationPath ."
+          done
           bin=$(ls tgradish-*/tgradish.exe)
           # Verify the embedded manifest suppresses the console window when
           # launched from Explorer.
