@@ -117,11 +117,12 @@ jobs:
             triple: aarch64-unknown-linux-musl
             runner: ubuntu-24.04-arm
             container: ""
-          # MinGW-w64 < 12 (Ubuntu 24.04 ships 11) lacks d3d12video.h, which
-          # ffmpeg-sys-next includes; xtask/mingw-stubs supplies an empty stub.
+          # Rust 1.101+ needs binutils 2.44 or newer for this target: older ld
+          # (Ubuntu 24.04 ships 2.41.90) breaks thread-locals, so the .exe
+          # crashes on startup.
           - target: windows-x86_64
             triple: x86_64-pc-windows-gnu
-            runner: ubuntu-24.04
+            runner: ubuntu-26.04
             container: ""
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.container }}
@@ -156,12 +157,12 @@ jobs:
       - run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustup target add ${{ matrix.triple }}
-      # Include ffmpeg.rs in the cache key: ffmpeg-sys-next embeds static libs
-      # in its rlib, so a stale Rust cache could otherwise link old ffmpeg
-      # libraries.
+      # Include the runner and ffmpeg.rs in the cache key: ffmpeg-sys-next
+      # embeds static libs in its rlib, so a stale Rust cache could otherwise
+      # link old ffmpeg libraries.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ${{ matrix.triple }}-${{ hashFiles('xtask/src/ffmpeg.rs') }}
+          key: ${{ matrix.triple }}-${{ matrix.runner }}-${{ hashFiles('xtask/src/ffmpeg.rs') }}
 
       # Cache downloaded source tarballs only; builds happen in
       # target/ffmpeg/build-<triple>, which is not cached.
