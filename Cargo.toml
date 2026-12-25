@@ -7,7 +7,7 @@ exclude = ["crates/tgs-lab"]
 # Shared application version for core, GUI, CLI, and xtask.
 # tgradish-tgs is versioned independently.
 [workspace.package]
-version = "2.1.1"
+version = "2.2.0"
 edition = "2024"
 # Minimum supported Rust version: required by `if let` match guards and egui.
 rust-version = "1.95"
@@ -19,12 +19,12 @@ repository = "https://github.com/sliva0/tgradish"
 # and `cargo install` resolves fresh dependencies without Cargo.lock, so a
 # looser requirement could pair crates that were never built together.
 [workspace.dependencies]
-tgradish-core = { path = "crates/core", version = "=2.1.1" }
+tgradish-core = { path = "crates/core", version = "=2.2.0" }
 # Unpublished dev-dependency for synthetic test media; omitting `version`
 # keeps it out of published crate manifests.
 tgradish-corpus = { path = "crates/corpus" }
-tgradish-gui = { path = "crates/gui", version = "=2.1.1" }
-tgradish-tgs = { path = "crates/tgs", version = "=0.2.0" }
+tgradish-gui = { path = "crates/gui", version = "=2.2.0" }
+tgradish-tgs = { path = "crates/tgs", version = "=0.3.0" }
 
 anyhow = "1.0.104"
 arboard = { version = "3.6.1", features = ["wayland-data-control"] }

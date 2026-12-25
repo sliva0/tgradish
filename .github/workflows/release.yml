@@ -89,7 +89,7 @@ jobs:
     # Pin Rust for reproducible release builds (overrides rust-toolchain.toml).
     # Updated by `cargo xtask release prepare`; see CONTRIBUTING.md.
     env:
-      RUSTUP_TOOLCHAIN: "1.100.0"
+      RUSTUP_TOOLCHAIN: "1.101.0"
     strategy:
       fail-fast: false
       matrix:

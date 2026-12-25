@@ -2,7 +2,7 @@
 name = "tgradish-tgs"
 description = "Pure-Rust library that converts pixel art (GIF, APNG, WebP, Aseprite, sprite sheets) into Telegram animated stickers (.tgs) and validates .tgs files"
 # Independently versioned from the main tgradish application.
-version = "0.2.0"
+version = "0.3.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

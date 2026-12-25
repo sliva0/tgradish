@@ -8,6 +8,11 @@ All notable changes to tgradish, newest first. This file follows [Keep a Changel
 
 - The GUI in Ukrainian, Russian, Brazilian Portuguese, Spanish, Indonesian, Uzbek, Turkish, German, French, and American English. The translations are first drafts awaiting review by native speakers, and corrections are welcome (see CONTRIBUTING.md). The GUI follows the system's language, or the one chosen in Settings. A system set to English of a region that spells it as the US does (such as `en-US` or `en-PH`) gets American English; any other English gets British.
 - Language in the GUI's Settings, marked with a globe, lists each language under its own name, with the system's first, showing which language that is. A change applies at once to everything shown, what was said before it too, such as a result's problems, a conversion's failure and the notices along the bottom. While the `TGRADISH_LANG` environment variable sets the language, Settings shows it and says so instead of offering a choice.
+
+## [2.2.0] - 2026-12-25
+
+### Added
+
 - `tgradish config init` writes the example config where tgradish reads it, creating its directory, and never overwrites an existing config.
 - In the `tgradish-core` library, `resolve::resolve` layers a preset's options and any number of layers over them into a conversion's, checks them, and sets aside values that have no effect, saying who set each.
 
@@ -125,7 +130,8 @@ Complete rewrite of tgradish in Rust as a single binary with both a GUI and CLI,
 
 Final release of the Python version of tgradish, which converted videos to WebM stickers via ffmpeg and spoofed their duration.
 
-[Unreleased]: https://github.com/sliva0/tgradish/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/sliva0/tgradish/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/sliva0/tgradish/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/sliva0/tgradish/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/sliva0/tgradish/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/sliva0/tgradish/compare/11d7f0d...v2.0.0
