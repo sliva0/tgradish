@@ -93,7 +93,7 @@ jobs:
         if: runner.os == 'Linux'
 
       # Verify bundled third-party crate licences are up to date.
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         if: runner.os == 'Linux'
         with:
           # Pin exact version to match CARGO_ABOUT in xtask/src/licenses.rs
