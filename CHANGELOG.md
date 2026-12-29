@@ -9,7 +9,7 @@ All notable changes to tgradish, newest first. This file follows [Keep a Changel
 - The GUI in Ukrainian, Russian, Brazilian Portuguese, Spanish, Indonesian, Uzbek, Turkish, German, French, and American English. The translations are first drafts awaiting review by native speakers, and corrections are welcome (see CONTRIBUTING.md). The GUI follows the system's language, or the one chosen in Settings. A system set to English of a region that spells it as the US does (such as `en-US` or `en-PH`) gets American English; any other English gets British.
 - Language in the GUI's Settings, marked with a globe, lists each language under its own name, with the system's first, showing which language that is. A change applies at once to everything shown, what was said before it too, such as a result's problems, a conversion's failure and the notices along the bottom. While the `TGRADISH_LANG` environment variable sets the language, Settings shows it and says so instead of offering a choice.
 
-## [2.2.0] - 2026-12-25
+## [2.2.0] - 2026-12-29
 
 ### Added
 
