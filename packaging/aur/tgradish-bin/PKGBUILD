@@ -16,8 +16,8 @@ license=(MIT BSD-3-Clause Ubuntu-font-1.0 OFL-1.1)
 depends=(
   dbus
   ffmpeg
-  gcc-libs
   glibc
+  libgcc
   libglvnd
   libx11
   libxcb

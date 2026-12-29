@@ -17,8 +17,8 @@ license=(MIT LGPL-2.1-or-later BSD-3-Clause BSD-2-Clause Zlib Ubuntu-font-1.0 OF
 # GUI_LIBRARIES in xtask/src/package.rs, which documents where each comes from.
 depends=(
   dbus
-  gcc-libs
   glibc
+  libgcc
   libglvnd
   libx11
   libxcb

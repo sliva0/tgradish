@@ -30,6 +30,7 @@ All notable changes to tgradish, newest first. This file follows [Keep a Changel
 - In the `tgradish-core` library, `Presets::resolve` is renamed `Presets::options`.
 - In the `tgradish-core` library, what is one file's own (`target`, `tag`, `show-layers`, `hide-layers`, `crop`, `start`, `length`, `title`, `sheet` and `sheet-frames`) moves out of `webm::Options`, `webp::Options` and `tgs::Options`, which now hold just what a preset can set, into the new `options::Selection`. Each format's `Request` takes it as `selection`, and `options::Settings` pairs it with a format's options, read and written as one flat object as `--options-json` has it. `convert::Request` takes `settings` instead of `options`, `resolve::resolve` layers `Settings`, and `presets::PER_FILE`, `presets::shareable` and `FormatOptions::target` are removed (use `Selection::keys` and `Settings::target`).
 - In the `tgradish-tgs` library, `check::Issue` has a `finding`, a `check::Finding` with what the check measured, for wording it otherwise than its `message` does, and is no longer `Eq`. In the `tgradish-core` library, `Event::Warning`'s `message` is an `events::Warning`, which says what it warns of with what was measured, and is serialised as the same message as before; `webm::plan` gives these. `--json` output is unchanged.
+- The AUR packages depend on `libgcc` instead of `gcc-libs`, which Arch Linux has split up and will remove.
 
 ### Removed
 
