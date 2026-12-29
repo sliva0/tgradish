@@ -540,9 +540,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # The link GitHub's generated notes end with, without their list of
+          # pull requests, which the changelog already covers.
+          previous=$(gh release view --json tagName --jq .tagName)
+          printf '\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
+            "$GH_REPO" "$previous" "$GITHUB_REF_NAME" >> notes/notes.md
           url=$(gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
             --title "tgradish $GITHUB_REF_NAME" --notes-file notes/notes.md \
-            --generate-notes artifacts/*)
+            artifacts/*)
           {
             echo "Drafted [tgradish $GITHUB_REF_NAME]($url). Check it and publish it, then:"
             echo
